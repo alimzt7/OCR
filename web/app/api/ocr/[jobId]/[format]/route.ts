@@ -45,7 +45,9 @@ export async function GET(
   const filePath = path.join(job.directory, "result", selected.filename);
   try {
     const info = await stat(filePath);
-    const body = Readable.toWeb(createReadStream(filePath)) as ReadableStream<Uint8Array>;
+    const body = Readable.toWeb(
+      createReadStream(filePath),
+    ) as ReadableStream<Uint8Array>;
     return new Response(body, {
       headers: {
         "Content-Type": selected.contentType,

@@ -23,7 +23,22 @@ text = "\n\n".join("\n".join(line.text for line in page.in_order()) for page in 
 (output / "book.txt").write_text("\ufeff" + text, encoding="utf-8")
 
 searchable_pdf = result.searchable_pdf
-if source.suffix.lower() != ".pdf":
+if source.suffix.lower() == ".pdf":
+    # Some scanned books contain a broken/old OCR layer. Ketab OCR may count
+    # that layer as real text, so force every source page through the new OCR
+    # layer instead of returning the original, non-searchable PDF.
+    for page in result.pages:
+        if page.source is not None:
+            page.source = Source(
+                page.source.pdf,
+                page.source.index,
+                page.source.scale,
+                False,
+                True,
+            )
+    searchable_pdf = output / "searchable.pdf"
+    write_searchable_pdf(result.pages, output / "pages", searchable_pdf)
+elif source.suffix.lower() != ".pdf":
     source_pdf = output / "source.pdf"
     with Image.open(source) as image:
         image.convert("RGB").save(source_pdf, "PDF", resolution=72)
@@ -36,21 +51,7 @@ if source.suffix.lower() != ".pdf":
     write_searchable_pdf(result.pages, output / "pages", searchable_pdf)
 
 book_pdf = output / "book.pdf"
-if source.suffix.lower() == ".pdf" and searchable_pdf is not None:
-    # The OCR library emits text layers only for pages that needed OCR. Put those
-    # pages back into the original PDF so mixed scanned/native books stay complete.
-    needs_layer = [page for page in result.pages if page.source is not None and not page.source.has_text]
-    with pikepdf.Pdf.open(source) as original, pikepdf.Pdf.open(searchable_pdf) as layers:
-        combined = pikepdf.Pdf.new()
-        layer_index = 0
-        for page_index, original_page in enumerate(original.pages):
-            if layer_index < len(needs_layer) and needs_layer[layer_index].source.index == page_index:
-                combined.pages.append(layers.pages[layer_index])
-                layer_index += 1
-            else:
-                combined.pages.append(original_page)
-        combined.save(book_pdf)
-elif searchable_pdf is not None:
+if searchable_pdf is not None and searchable_pdf.is_file():
     shutil.copyfile(searchable_pdf, book_pdf)
 elif source.suffix.lower() == ".pdf":
     shutil.copyfile(source, book_pdf)
