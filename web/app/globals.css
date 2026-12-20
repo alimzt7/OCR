@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  font-family: "Vazirmatn Variable", Tahoma, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f7f8f6; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: #c9e5d1; color: #153c31; }
