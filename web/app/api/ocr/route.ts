@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,63 +8,132 @@ import { createInterface } from "node:readline";
 export const runtime = "nodejs";
 
 const limit = 50 * 1024 * 1024;
-const fail = (error: string, status: number) => Response.json({ error }, { status });
-const appState = globalThis as typeof globalThis & { ocrBusy?: boolean };
+const fail = (error: string, status: number) =>
+  Response.json({ error }, { status });
+const keepForMs = 60 * 60 * 1000;
+type OcrJob = { directory: string; expiresAt: number };
+const appState = globalThis as typeof globalThis & {
+  ocrBusy?: boolean;
+  ocrJobs?: Map<string, OcrJob>;
+};
+appState.ocrJobs ??= new Map<string, OcrJob>();
 
 export async function POST(request: Request) {
   const size = Number(request.headers.get("content-length"));
-  if (!size || size > limit) return fail("حجم فایل باید بین صفر و ۵۰ مگابایت باشد.", 413);
+  if (!size || size > limit)
+    return fail("حجم فایل باید بین صفر و ۵۰ مگابایت باشد.", 413);
 
   const bytes = Buffer.from(await request.arrayBuffer());
-  const ext = bytes.subarray(0, 5).toString() === "%PDF-" ? "pdf"
-    : bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" ? "png"
-    : bytes.subarray(0, 3).toString("hex") === "ffd8ff" ? "jpg" : null;
+  const ext =
+    bytes.subarray(0, 5).toString() === "%PDF-"
+      ? "pdf"
+      : bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
+        ? "png"
+        : bytes.subarray(0, 3).toString("hex") === "ffd8ff"
+          ? "jpg"
+          : null;
   if (!ext) return fail("فایل PDF، PNG یا JPEG معتبر انتخاب کنید.", 400);
   if (appState.ocrBusy) return fail("کتاب دیگری در حال پردازش است.", 409);
   appState.ocrBusy = true;
 
+  const jobId = randomUUID();
   let child: ChildProcessWithoutNullStreams | undefined;
+  let retained = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let folder: string | undefined;
       const stop = () => child?.kill();
-      const send = (data: Record<string, unknown>) => controller.enqueue(new TextEncoder().encode(`${JSON.stringify(data)}\n`));
+      const send = (data: Record<string, unknown>) =>
+        controller.enqueue(
+          new TextEncoder().encode(`${JSON.stringify(data)}\n`),
+        );
 
       try {
         folder = await mkdtemp(path.join(tmpdir(), "ketab-"));
         const input = path.join(folder, `scan.${ext}`);
         await writeFile(input, bytes);
-        const python = process.env.OCR_PYTHON || path.resolve("..", "venv", "Scripts", "python.exe");
-        child = spawn(/*turbopackIgnore: true*/ python, ["-B", path.resolve("reader.py"), input], {
-          windowsHide: true,
-          timeout: 3_600_000,
-          env: { ...process.env, HF_HUB_OFFLINE: process.env.HF_HUB_OFFLINE ?? "1" },
-        });
+        const python =
+          process.env.OCR_PYTHON ||
+          path.resolve("..", "venv", "Scripts", "python.exe");
+        child = spawn(
+          /*turbopackIgnore: true*/ python,
+          ["-B", path.resolve("reader.py"), input],
+          {
+            windowsHide: true,
+            timeout: 3_600_000,
+            env: {
+              ...process.env,
+              HF_HUB_OFFLINE: process.env.HF_HUB_OFFLINE ?? "1",
+            },
+          },
+        );
 
         request.signal.addEventListener("abort", stop);
-        child.stderr.on("data", (data: Buffer) => console.error(data.toString()));
+        child.stderr.on("data", (data: Buffer) =>
+          console.error(data.toString()),
+        );
         const closed = new Promise<number>((resolve) => {
-          child?.on("error", (error: Error) => { console.error(error); resolve(-1); });
+          child?.on("error", (error: Error) => {
+            console.error(error);
+            resolve(-1);
+          });
           child?.on("close", (code) => resolve(code ?? -1));
         });
 
         let pages = 0;
+        let artifactsReady = false;
         for await (const line of createInterface({ input: child.stdout })) {
-          const page = JSON.parse(line) as { page: number; text: string };
-          send(page);
-          pages += 1;
+          const message = JSON.parse(line) as {
+            page?: number;
+            text?: string;
+            artifactReady?: boolean;
+          };
+          if (message.artifactReady) {
+            artifactsReady = true;
+          } else {
+            send(message);
+            pages += 1;
+          }
         }
-        if (await closed !== 0 || !pages) throw new Error("OCR failed");
-        send({ done: true });
+        if ((await closed) !== 0 || !pages || !artifactsReady || !folder)
+          throw new Error("OCR or export failed");
+
+        const jobDirectory = folder;
+        const expiresAt = Date.now() + keepForMs;
+        appState.ocrJobs?.set(jobId, { directory: jobDirectory, expiresAt });
+        const cleanup = setTimeout(() => {
+          appState.ocrJobs?.delete(jobId);
+          void rm(jobDirectory, { recursive: true, force: true }).catch(
+            console.error,
+          );
+        }, keepForMs);
+        cleanup.unref();
+        retained = true;
+        send({
+          done: true,
+          downloads: {
+            txt: `/api/ocr/${jobId}/txt`,
+            docx: `/api/ocr/${jobId}/docx`,
+            pdf: `/api/ocr/${jobId}/pdf`,
+          },
+        });
       } catch (error) {
         stop();
         console.error(error);
-        if (controller.desiredSize !== null) send({ error: "پردازش کامل نشد. سلامت فایل و نصب مدل‌ها را بررسی کنید." });
+        if (controller.desiredSize !== null)
+          send({
+            error: "پردازش کامل نشد. سلامت فایل و نصب مدل‌ها را بررسی کنید.",
+          });
       } finally {
         request.signal.removeEventListener("abort", stop);
         appState.ocrBusy = false;
         if (controller.desiredSize !== null) controller.close();
-        if (folder) await rm(folder, { recursive: true, force: true, maxRetries: 3 }).catch(console.error);
+        if (folder && !retained)
+          await rm(folder, {
+            recursive: true,
+            force: true,
+            maxRetries: 3,
+          }).catch(console.error);
       }
     },
     cancel() {
