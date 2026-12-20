@@ -9,7 +9,18 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-html { scroll-behavior: smooth; }
-body { margin: 0; background: #f7f8f6; }
-button, a { -webkit-tap-highlight-color: transparent; }
-::selection { background: #c9e5d1; color: #153c31; }
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: #f7f8f6;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: #c9e5d1;
+  color: #153c31;
+}
