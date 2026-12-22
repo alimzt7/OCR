@@ -50,7 +50,12 @@ export async function POST(request: Request) {
 
       try {
         folder = await mkdtemp(path.join(tmpdir(), "ketab-"));
-        const input = path.join(folder, `scan.${ext}`);
+        const requestedHeader = request.headers.get("x-original-filename");
+        const requestedName = requestedHeader
+          ? decodeURIComponent(requestedHeader)
+          : `scan.${ext}`;
+        const safeName = path.basename(requestedName).replace(/[^\p{L}\p{N}._-]+/gu, "_");
+        const input = path.join(folder, `${path.parse(safeName).name || "book"}.${ext}`);
         await writeFile(input, bytes);
         const python =
           process.env.OCR_PYTHON ||

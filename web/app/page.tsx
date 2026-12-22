@@ -89,7 +89,11 @@ export default function Home() {
     let currentPage = 0;
 
     try {
-      const response = await fetch("/api/ocr", { method: "POST", body: file });
+      const response = await fetch("/api/ocr", {
+        method: "POST",
+        body: file,
+        headers: { "x-original-filename": encodeURIComponent(file.name) },
+      });
       if (!response.ok) {
         const body = (await response.json()) as { error?: string };
         throw new Error(body.error ?? "ارسال فایل انجام نشد.");
