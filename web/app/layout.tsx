@@ -4,10 +4,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "کتاب‌خوان | استودیوی OCR فارسی",
+  title: "OCR Studio | تبدیل کتاب‌های اسکن‌شده",
   description:
     "تبدیل صفحه‌های اسکن‌شدهٔ کتاب فارسی به متن قابل جست‌وجو و ویرایش.",
-  applicationName: "کتاب‌خوان",
+  applicationName: "OCR Studio",
 };
 
 export default function RootLayout({

@@ -5,9 +5,10 @@ import {
   Check,
   ChevronLeft,
   CloudUpload,
-  Copy,
   Download,
+  FileDown,
   FileText,
+  FileType2,
   FileUp,
   History,
   LayoutDashboard,
@@ -42,12 +43,9 @@ export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
-  const [text, setText] = useState("");
   const [pageCount, setPageCount] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [downloads, setDownloads] = useState<OcrMessage["downloads"]>();
-  const [edited, setEdited] = useState(false);
 
   function chooseFile(nextFile?: File) {
     if (!nextFile || busy) return;
@@ -60,11 +58,9 @@ export default function Home() {
       return;
     }
     setFile(nextFile);
-    setText("");
     setPageCount(0);
     setStatus("");
     setDownloads(undefined);
-    setEdited(false);
   }
 
   function onFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -81,10 +77,8 @@ export default function Home() {
   async function startOcr() {
     if (!file || busy) return;
     setBusy(true);
-    setText("");
     setPageCount(0);
     setStatus("داریم صفحه‌ها را بررسی می‌کنیم…");
-    let textBuffer = "";
     let processedPages = 0;
     let currentPage = 0;
 
@@ -119,11 +113,10 @@ export default function Home() {
           if (message.error) throw new Error(message.error);
           if (message.done) {
             setPageCount(currentPage);
-            if (textBuffer) setText((previous) => previous + textBuffer);
             if (message.downloads) setDownloads(message.downloads);
             setStatus(
               foundText
-                ? "تبدیل تمام شد؛ متن را بازبینی و ذخیره کنید."
+                ? "تبدیل تمام شد؛ فایل خروجی دلخواه را دانلود کنید."
                 : "متنی در این فایل پیدا نشد.",
             );
             return;
@@ -132,17 +125,13 @@ export default function Home() {
           const pageText = message.text ?? "";
           processedPages += 1;
           foundText ||= Boolean(pageText.trim());
-          textBuffer += `${processedPages > 1 ? "\n\n" : ""}${pageText}`;
           if (processedPages % 4 === 0) {
             setPageCount(currentPage);
-            setText((previous) => previous + textBuffer);
-            textBuffer = "";
             setStatus(`${currentPage.toLocaleString("fa-IR")} صفحه پردازش شد…`);
           }
         }
       }
     } catch (error) {
-      if (textBuffer) setText((previous) => previous + textBuffer);
       setStatus(
         error instanceof Error ? error.message : "پردازش فایل ناموفق بود.",
       );
@@ -151,43 +140,21 @@ export default function Home() {
     }
   }
 
-  function downloadText() {
-    if (!file || !text) return;
-    const url = URL.createObjectURL(
-      new Blob(["\uFEFF", text], { type: "text/plain;charset=utf-8" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${file.name.replace(/\.[^.]+$/, "")}.txt`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  async function copyText() {
-    if (!text) return;
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  }
-
   return (
-    <div className="min-h-screen bg-[#f7f8f6] text-[#18352f]">
-      <aside className="fixed inset-y-0 right-0 z-20 hidden w-[250px] flex-col border-l border-[#e7ebe7] bg-white px-5 py-6 lg:flex">
+    <div className="min-h-screen bg-[#edf4ee] text-[#18352f]">
+      <aside className="fixed inset-y-0 right-0 z-20 hidden w-[250px] flex-col border-l border-[#dce8de] bg-[#f3f8f4] px-5 py-6 lg:flex">
         <a
           href="#top"
           className="flex items-center gap-3 px-2"
-          aria-label="کتاب‌خوان، صفحهٔ اصلی"
+          aria-label="OCR Studio، صفحهٔ اصلی"
         >
           <span className="grid size-11 place-items-center rounded-2xl bg-[#e7f4ed] text-[#187452]">
             <BookOpen size={23} strokeWidth={2.2} />
           </span>
           <span>
             <strong className="block text-[19px] font-extrabold tracking-tight">
-              کتاب‌خوان
+              OCR Studio
             </strong>
-            <small className="mt-0.5 block text-[10px] font-semibold tracking-[.16em] text-[#98a69e]">
-              KETAB STUDIO
-            </small>
           </span>
         </a>
 
@@ -197,7 +164,7 @@ export default function Home() {
         <nav className="mt-3 space-y-1.5" aria-label="ناوبری اصلی">
           <a
             href="#workspace"
-            className="flex items-center gap-3 rounded-xl bg-[#eaf5ee] px-3.5 py-3 text-sm font-bold text-[#16734f]"
+            className="flex items-center gap-3 rounded-xl bg-[#dceee1] px-3.5 py-3 text-sm font-bold text-[#126b48]"
           >
             <LayoutDashboard size={18} /> میز کار{" "}
             <ChevronLeft className="mr-auto" size={15} />
@@ -209,10 +176,10 @@ export default function Home() {
             <History size={18} /> روش کار
           </a>
           <a
-            href="#result"
+            href="#downloads"
             className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-[#718078] transition hover:bg-[#f4f7f4] hover:text-[#233d34]"
           >
-            <FileText size={18} /> متن خروجی
+            <Download size={18} /> فایل‌های خروجی
           </a>
         </nav>
 
@@ -232,13 +199,13 @@ export default function Home() {
       </aside>
 
       <div className="lg:pr-[250px]">
-        <header className="sticky top-0 z-10 border-b border-[#e8ece8]/90 bg-white/90 backdrop-blur-xl">
+        <header className="sticky top-0 z-10 border-b border-[#dce8de]/90 bg-[#f3f8f4]/95 backdrop-blur-xl">
           <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 xl:px-12">
             <div className="flex items-center gap-3 lg:hidden">
               <span className="grid size-9 place-items-center rounded-xl bg-[#e7f4ed] text-[#187452]">
                 <BookOpen size={19} />
               </span>
-              <span className="font-extrabold">کتاب‌خوان</span>
+              <span className="font-extrabold">OCR Studio</span>
             </div>
             <div className="hidden items-center gap-2 text-xs text-[#93a099] lg:flex">
               <span>فضای کاری</span>
@@ -322,7 +289,72 @@ export default function Home() {
               </span>
             </div>
 
-            <div className="overflow-hidden rounded-[22px] border border-[#e5ebe6] bg-white shadow-[0_14px_38px_-32px_#284b35]">
+            <section
+              id="process"
+              aria-labelledby="process-title"
+              className="mb-5 rounded-[22px] border border-[#d6e5d9] bg-[#e5f1e7] p-5 sm:p-6"
+            >
+              <div className="mb-4 flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-xl bg-[#d1e7d6] text-[#247d52]">
+                  <Sparkles size={17} />
+                </span>
+                <div>
+                  <h3 id="process-title" className="text-sm font-bold">
+                    مراحل انجام کار
+                  </h3>
+                  <p className="mt-0.5 text-[10px] text-[#72877a]">
+                    از فایل اسکن‌شده تا خروجی آمادهٔ دانلود
+                  </p>
+                </div>
+              </div>
+              <ol className="grid gap-4 sm:grid-cols-3 sm:gap-3">
+                {[
+                  {
+                    icon: FileUp,
+                    title: "انتخاب فایل",
+                    description: "فایل PDF یا تصویر صفحه‌ها را وارد کن.",
+                    complete: Boolean(file),
+                  },
+                  {
+                    icon: ScanText,
+                    title: "استخراج متن",
+                    description: "صفحه‌ها با OCR فارسی پردازش می‌شوند.",
+                    complete: Boolean(downloads),
+                    active: busy,
+                  },
+                  {
+                    icon: Download,
+                    title: "دریافت خروجی",
+                    description: "فایل TXT، Word یا PDF را دانلود کن.",
+                    complete: Boolean(downloads),
+                  },
+                ].map(({ icon: Icon, title, description, complete, active }, index) => (
+                  <li key={title} className="flex items-start gap-3">
+                    <span
+                      className={`relative grid size-9 shrink-0 place-items-center rounded-xl ${complete ? "bg-[#cde7d3] text-[#176c48]" : active && index === 1 ? "bg-[#d8e8cc] text-[#66833c]" : "bg-white/80 text-[#91a197]"}`}
+                    >
+                      {complete ? (
+                        <Check size={17} />
+                      ) : active && index === 1 ? (
+                        <LoaderCircle size={17} className="animate-spin" />
+                      ) : (
+                        <Icon size={16} />
+                      )}
+                    </span>
+                    <span className="pt-0.5">
+                      <span className="block text-xs font-bold text-[#30493b]">
+                        {title}
+                      </span>
+                      <span className="mt-1 block text-[10px] leading-5 text-[#72877a]">
+                        {description}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <div className="overflow-hidden rounded-[22px] border border-[#d8e6da] bg-[#f8fbf8] shadow-[0_14px_38px_-28px_#284b35]">
               <div className="grid lg:grid-cols-[1.04fr_.96fr]">
                 <div className="p-5 sm:p-7">
                   <div className="mb-5 flex items-center gap-3">
@@ -343,10 +375,10 @@ export default function Home() {
                     }}
                     onDragLeave={() => setDragging(false)}
                     onDrop={onDrop}
-                    className={`group relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-7 text-center transition duration-200 ${dragging ? "border-[#4aa67a] bg-[#f0f8f2]" : "border-[#cbd9ce] bg-[#fafcf9] hover:border-[#72b58d] hover:bg-[#f6faf6]"}`}
+                    className={`group relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-7 text-center transition duration-200 ${dragging ? "border-[#3b9568] bg-[#e1f1e5]" : "border-[#bad1bf] bg-[#f1f7f2] hover:border-[#62a77b] hover:bg-[#eaf4ec]"}`}
                   >
                     <span
-                      className={`mb-3 grid size-14 place-items-center rounded-[18px] transition ${dragging ? "bg-[#dcefe2] text-[#19804f]" : "bg-white text-[#30916a] shadow-[0_5px_16px_-10px_#1a5635]"}`}
+                      className={`mb-3 grid size-14 place-items-center rounded-[18px] transition ${dragging ? "bg-[#c8e6d0] text-[#126b48]" : "bg-[#e0eee3] text-[#247d52] shadow-[0_5px_16px_-10px_#1a5635]"}`}
                     >
                       <CloudUpload size={26} strokeWidth={1.7} />
                     </span>
@@ -399,8 +431,9 @@ export default function Home() {
                         disabled={busy}
                         onClick={() => {
                           setFile(null);
-                          setText("");
                           setStatus("");
+                          setDownloads(undefined);
+                          setPageCount(0);
                         }}
                         className="grid size-8 place-items-center rounded-lg text-[#99a49d] transition hover:bg-[#f3f5f3] hover:text-[#516159] disabled:opacity-40"
                       >
@@ -436,89 +469,84 @@ export default function Home() {
                   </button>
                 </div>
 
-                <div
-                  id="process"
-                  className="scroll-mt-24 border-t border-[#edf0ed] bg-[#fcfdfb] p-5 sm:p-7 lg:border-r lg:border-t-0"
+                <aside
+                  id="downloads"
+                  aria-labelledby="downloads-title"
+                  className="scroll-mt-24 border-t border-[#dfeae1] bg-[#f2f8f3] p-5 sm:p-7 lg:border-r lg:border-t-0"
                 >
                   <div className="mb-5 flex items-center gap-3">
-                    <span className="grid size-9 place-items-center rounded-xl bg-[#f1f1e9] text-[#8a8250]">
-                      <Sparkles size={17} />
+                    <span className="grid size-9 place-items-center rounded-xl bg-[#dceee1] text-[#247d52]">
+                      <Download size={17} />
                     </span>
                     <div>
-                      <h3 className="text-sm font-bold">مراحل تبدیل</h3>
-                      <p className="mt-0.5 text-[10px] text-[#8c9991]">
-                        از اسکن تا متن قابل استفاده
+                      <h3 id="downloads-title" className="text-sm font-bold">
+                        دانلود فایل‌ها
+                      </h3>
+                      <p className="mt-0.5 text-[10px] text-[#829087]">
+                        خروجی‌ها بعد از پایان پردازش آماده می‌شوند.
                       </p>
                     </div>
                   </div>
-                  <ol className="space-y-5">
+                  <div className="space-y-2.5">
                     {[
                       {
-                        icon: FileUp,
-                        title: "انتخاب فایل کتاب",
-                        description: "یک فایل PDF یا تصویر صفحه‌ها وارد کن.",
-                        complete: Boolean(file),
-                      },
-                      {
-                        icon: ScanText,
-                        title: "خواندن صفحه‌ها",
-                        description:
-                          "موتور، متن چاپی و ترتیب خواندن را استخراج می‌کند.",
-                        complete: pageCount > 0,
-                        active: busy,
-                      },
-                      {
+                        label: "فایل متنی",
+                        format: "TXT",
+                        detail: "متن ساده و قابل جست‌وجو",
                         icon: FileText,
-                        title: "بازبینی و ذخیره",
-                        description: "متن را مرور کن و فایل TXT بگیر.",
-                        complete: Boolean(text) && !busy,
+                        href: downloads?.txt,
                       },
-                    ].map(
-                      (
-                        { icon: Icon, title, description, complete, active },
-                        index,
-                      ) => (
-                        <li key={title} className="flex gap-3.5">
-                          <span
-                            className={`relative grid size-9 shrink-0 place-items-center rounded-xl ${complete ? "bg-[#e8f4ec] text-[#247d52]" : active ? "bg-[#f1f5e9] text-[#779448]" : "bg-white text-[#9ba69e] ring-1 ring-[#edf0ed]"}`}
-                          >
-                            {complete ? (
-                              <Check size={17} />
-                            ) : active ? (
-                              <LoaderCircle
-                                size={17}
-                                className="animate-spin"
-                              />
-                            ) : (
-                              <Icon size={16} />
-                            )}
-                            {index < 2 && (
-                              <span className="absolute -bottom-5 right-1/2 h-3 w-px translate-x-1/2 bg-[#e3e9e3]" />
-                            )}
+                      {
+                        label: "سند Word",
+                        format: "DOCX",
+                        detail: "قابل ویرایش در Word",
+                        icon: FileType2,
+                        href: downloads?.docx,
+                      },
+                      {
+                        label: "فایل PDF",
+                        format: "PDF",
+                        detail: "نسخهٔ صفحه‌آرایی‌شده و قابل جست‌وجو",
+                        icon: FileDown,
+                        href: downloads?.pdf,
+                      },
+                    ].map(({ label, format, detail, icon: Icon, href }) => {
+                      const className = `flex min-h-[66px] w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-right transition ${href ? "border-[#c9dfce] bg-white hover:border-[#80b795] hover:bg-[#fafffb] hover:shadow-sm" : "cursor-not-allowed border-[#e0eae2] bg-[#f7faf7] opacity-55"}`;
+                      const content = (
+                        <>
+                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e2f0e5] text-[#247d52]">
+                            <Icon size={19} strokeWidth={1.8} />
                           </span>
-                          <span className="pt-0.5">
-                            <span className="block text-xs font-bold text-[#35493d]">
-                              {title}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-bold text-[#30493b]">
+                              {label}
                             </span>
-                            <span className="mt-1 block text-[10px] leading-5 text-[#929d95]">
-                              {description}
+                            <span className="mt-1 block truncate text-[10px] text-[#829087]">
+                              {detail}
                             </span>
                           </span>
-                        </li>
-                      ),
-                    )}
-                  </ol>
-                  <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-[#e8eee8] bg-white p-3.5">
-                    <ShieldCheck
-                      size={16}
-                      className="mt-0.5 shrink-0 text-[#4d9569]"
-                    />
-                    <p className="text-[10px] leading-5 text-[#7d8b81]">
-                      فایل‌های اسکن‌شده برای پردازش به سرویس OCR همین برنامه
-                      فرستاده می‌شوند.
-                    </p>
+                          <span className="rounded-md bg-[#edf5ef] px-2 py-1 text-[9px] font-extrabold tracking-wide text-[#397756]">
+                            {format}
+                          </span>
+                          <Download size={15} className="shrink-0 text-[#4d9569]" />
+                        </>
+                      );
+                      return href ? (
+                        <a key={format} href={href} download className={className}>
+                          {content}
+                        </a>
+                      ) : (
+                        <button key={format} type="button" disabled className={className}>
+                          {content}
+                        </button>
+                      );
+                    })}
                   </div>
-                </div>
+                  <p className="mt-4 flex items-start gap-2 text-[10px] leading-5 text-[#829087]">
+                    <ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#4d9569]" />
+                    فایل‌های خروجی پس از پایان OCR در همین بخش فعال می‌شوند.
+                  </p>
+                </aside>
               </div>
 
               {(busy || pageCount > 0) && (
@@ -547,83 +575,10 @@ export default function Home() {
             </div>
           </section>
 
-          <section id="result" className="mt-9 scroll-mt-24">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <div className="text-[11px] font-bold tracking-[.16em] text-[#96a39b]">
-                  خروجی
-                </div>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight">
-                  متن استخراج‌شده
-                </h2>
-              </div>
-              {text && (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={copyText}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#e2e9e3] bg-white px-3 text-[11px] font-semibold text-[#546b5b] transition hover:bg-[#f5f8f5]"
-                  >
-                    {copied ? <Check size={14} /> : <Copy size={14} />}
-                    {copied ? "کپی شد" : "کپی متن"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={downloadText}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#1b7651] px-3 text-[11px] font-bold text-white transition hover:bg-[#155e41]"
-                  >
-                    <Download size={14} /> دانلود TXT
-                  </button>
-                  {downloads && (
-                    <>
-                      <a href={downloads.pdf} className="inline-flex min-h-9 items-center rounded-lg border border-[#e2e9e3] bg-white px-3 text-[11px] font-semibold text-[#546b5b] transition hover:bg-[#f5f8f5]">PDF</a>
-                      <a href={downloads.docx} className="inline-flex min-h-9 items-center rounded-lg border border-[#e2e9e3] bg-white px-3 text-[11px] font-semibold text-[#546b5b] transition hover:bg-[#f5f8f5]">Word</a>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className="overflow-hidden rounded-[20px] border border-[#e5ebe6] bg-white shadow-[0_12px_34px_-32px_#284b35]">
-              {text ? (
-                <>
-                  <div className="flex items-center justify-between border-b border-[#edf0ed] px-4 py-3 sm:px-5">
-                    <span className="flex items-center gap-2 text-[11px] font-semibold text-[#627268]">
-                      <FileText size={15} className="text-[#39885e]" />
-                      {file?.name.replace(/\.[^.]+$/, "")}.txt
-                    </span>
-                    <span className="text-[10px] text-[#99a39c]">
-                      {text.length.toLocaleString("fa-IR")} نویسه
-                    </span>
-                  </div>
-                  <textarea
-                    aria-label="متن استخراج‌شده، قابل ویرایش"
-                    dir="rtl"
-                    value={text}
-                    onChange={(event) => { setText(event.currentTarget.value); setEdited(true); }}
-                    className="min-h-[300px] w-full resize-y border-0 bg-white px-5 py-5 text-right text-sm leading-9 text-[#33473b] outline-none placeholder:text-[#a3aea6] focus:ring-2 focus:ring-inset focus:ring-[#b7d9c1] sm:px-7"
-                    placeholder="متن استخراج‌شده بعد از پردازش اینجا نمایش داده می‌شود…"
-                  />
-                  {edited && downloads && <p className="border-t border-[#edf0ed] px-5 py-2 text-[10px] text-[#89948c]">PDF و Word نسخهٔ اولیهٔ OCR هستند؛ دانلود TXT متن ویرایش‌شده را می‌گیرد.</p>}
-                </>
-              ) : (
-                <div className="flex min-h-[190px] flex-col items-center justify-center px-5 text-center">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-[#f2f6f2] text-[#9cad9f]">
-                    <FileText size={22} strokeWidth={1.6} />
-                  </span>
-                  <p className="mt-3 text-xs font-semibold text-[#76867a]">
-                    هنوز متنی برای نمایش نیست
-                  </p>
-                  <p className="mt-1 text-[10px] text-[#a1aaa3]">
-                    بعد از استخراج، متن کتاب اینجا ظاهر می‌شود.
-                  </p>
-                </div>
-              )}
-            </div>
-          </section>
-
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[#e7ebe7] pt-5 text-[10px] text-[#98a39b]">
             <span>
-              کتاب‌خوان <span dir="ltr">· Ketab Studio</span>
+              <span dir="ltr">OCR Studio</span>{" "}
+              <span className="text-[#a1aaa3]">· تبدیل هوشمند کتاب</span>
             </span>
             <span className="flex items-center gap-1.5">
               <ShieldCheck size={13} /> ساخته‌شده برای متن فارسی چاپی

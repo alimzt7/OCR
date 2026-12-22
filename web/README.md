@@ -1,4 +1,4 @@
-# کتاب‌خوان
+# OCR Studio
 
 از ریشهٔ پروژه با Node.js 20.9 یا جدیدتر ابتدا npm --prefix web ci و سپس npm run dev را اجرا کنید.
 در مرورگر به http://127.0.0.1:3000 بروید. برای بررسی تایپ‌ها npm run typecheck و برای ساخت نسخهٔ تولیدی npm run build و سپس npm start را اجرا کنید.

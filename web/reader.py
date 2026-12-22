@@ -145,7 +145,7 @@ def format_docx(path: Path, title: str) -> None:
 
     document.core_properties.title = title
     document.core_properties.subject = "متن استخراج‌شده با OCR فارسی"
-    document.core_properties.comments = "ساخته‌شده توسط Ketab Studio"
+    document.core_properties.comments = "ساخته‌شده توسط OCR Studio"
     update_fields = document.settings.element.find(qn("w:updateFields"))
     if update_fields is None:
         update_fields = OxmlElement("w:updateFields")
