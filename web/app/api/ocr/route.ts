@@ -44,7 +44,8 @@ export async function POST(request: Request) {
           "Content-Type": "application/octet-stream",
           "Content-Length": String(bytes.length),
           "X-OCR-Service-Token": token,
-          "X-Original-Filename": request.headers.get("x-original-filename") ?? `scan.${ext}`,
+          "X-Original-Filename":
+            request.headers.get("x-original-filename") ?? `scan.${ext}`,
         },
         body: new Uint8Array(bytes),
         cache: "no-store",
@@ -54,7 +55,13 @@ export async function POST(request: Request) {
       return fail("سرویس OCR در دسترس نیست.", 502);
     }
     if (!upstream.ok || !upstream.body)
-      return new Response(upstream.body, { status: upstream.status, headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" } });
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: {
+          "Content-Type":
+            upstream.headers.get("content-type") ?? "application/json",
+        },
+      });
 
     const reader = upstream.body.getReader();
     const decoder = new TextDecoder();
@@ -63,7 +70,8 @@ export async function POST(request: Request) {
       async pull(controller) {
         const { value, done } = await reader.read();
         if (done) {
-          if (pending.trim()) controller.enqueue(new TextEncoder().encode(`${pending}\n`));
+          if (pending.trim())
+            controller.enqueue(new TextEncoder().encode(`${pending}\n`));
           controller.close();
           return;
         }
@@ -73,7 +81,11 @@ export async function POST(request: Request) {
         for (const line of lines) {
           if (!line.trim()) continue;
           try {
-            const message = JSON.parse(line) as { done?: boolean; error?: string; [key: string]: unknown };
+            const message = JSON.parse(line) as {
+              done?: boolean;
+              error?: string;
+              [key: string]: unknown;
+            };
             if (message.done) {
               message.downloads = {
                 txt: `/api/ocr/${message.jobId}/txt`,
@@ -81,16 +93,23 @@ export async function POST(request: Request) {
                 pdf: `/api/ocr/${message.jobId}/pdf`,
               };
             }
-            controller.enqueue(new TextEncoder().encode(`${JSON.stringify(message)}\n`));
+            controller.enqueue(
+              new TextEncoder().encode(`${JSON.stringify(message)}\n`),
+            );
           } catch {
             controller.enqueue(new TextEncoder().encode(`${line}\n`));
           }
         }
       },
-      async cancel() { await reader.cancel(); },
+      async cancel() {
+        await reader.cancel();
+      },
     });
     return new Response(stream, {
-      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
     });
   }
 
@@ -115,8 +134,13 @@ export async function POST(request: Request) {
         const requestedName = requestedHeader
           ? decodeURIComponent(requestedHeader)
           : `scan.${ext}`;
-        const safeName = path.basename(requestedName).replace(/[^\p{L}\p{N}._-]+/gu, "_");
-        const input = path.join(folder, `${path.parse(safeName).name || "book"}.${ext}`);
+        const safeName = path
+          .basename(requestedName)
+          .replace(/[^\p{L}\p{N}._-]+/gu, "_");
+        const input = path.join(
+          folder,
+          `${path.parse(safeName).name || "book"}.${ext}`,
+        );
         await writeFile(input, bytes);
         const python =
           process.env.OCR_PYTHON ||

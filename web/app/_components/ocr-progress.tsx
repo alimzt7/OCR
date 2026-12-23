@@ -7,7 +7,9 @@ export function OcrProgress({ busy, pageCount }: OcrProgressProps) {
     <div className="border-t border-[#edf0ed] bg-white px-5 py-3.5 sm:px-7">
       <div className="flex items-center justify-between gap-3 text-[11px]">
         <span className="flex items-center gap-2 font-semibold text-[#486451]">
-          {busy && <LoaderCircle size={14} className="animate-spin text-[#258052]" />}
+          {busy && (
+            <LoaderCircle size={14} className="animate-spin text-[#258052]" />
+          )}
           {busy ? "در حال پردازش صفحه‌ها" : "پردازش تمام شد"}
         </span>
         <span className="text-[#839087]">

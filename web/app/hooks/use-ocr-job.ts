@@ -114,5 +114,14 @@ export function useOcrJob() {
     }
   }
 
-  return { file, busy, status, pageCount, downloads, chooseFile, clearFile, startOcr };
+  return {
+    file,
+    busy,
+    status,
+    pageCount,
+    downloads,
+    chooseFile,
+    clearFile,
+    startOcr,
+  };
 }

@@ -10,13 +10,13 @@ import {
 
 export function SidebarNavigation() {
   return (
-    <aside className="fixed inset-y-0 right-0 z-20 hidden w-[250px] flex-col border-l border-[#dce8de] bg-[#f3f8f4] px-5 py-6 lg:flex">
+    <aside className="fixed inset-y-0 right-0 z-20 hidden w-[250px] flex-col border-l border-[#c9ddcc] bg-[#f5faf5] px-5 py-6 lg:flex">
       <a
-        href="#top"
+        href="/"
         className="flex items-center gap-3 px-2"
         aria-label="OCR Studio، صفحهٔ اصلی"
       >
-        <span className="grid size-11 place-items-center rounded-2xl bg-[#e7f4ed] text-[#187452]">
+        <span className="grid size-11 place-items-center rounded-2xl bg-[#cfe4d2] text-[#126044]">
           <BookOpen size={23} strokeWidth={2.2} />
         </span>
         <strong className="block text-[19px] font-extrabold tracking-tight">
@@ -30,7 +30,7 @@ export function SidebarNavigation() {
       <nav className="mt-3 space-y-1.5" aria-label="ناوبری اصلی">
         <a
           href="#workspace"
-          className="flex items-center gap-3 rounded-xl bg-[#dceee1] px-3.5 py-3 text-sm font-bold text-[#126b48]"
+          className="flex items-center gap-3 rounded-xl bg-[#cfe4d2] px-3.5 py-3 text-sm font-bold text-[#0f543a]"
         >
           <LayoutDashboard size={18} /> میز کار
           <ChevronLeft className="mr-auto" size={15} />
@@ -49,7 +49,7 @@ export function SidebarNavigation() {
         </a>
       </nav>
 
-      <div className="mt-auto rounded-2xl border border-[#e9eee9] bg-[#fbfcfa] p-4">
+      <div className="mt-auto rounded-2xl border border-[#e9eee9] bg-[#f5faf5] p-4">
         <div className="mb-3 flex size-9 items-center justify-center rounded-xl bg-white text-[#18815a] shadow-sm">
           <ShieldCheck size={18} />
         </div>
@@ -59,7 +59,8 @@ export function SidebarNavigation() {
         </p>
       </div>
       <div className="mt-5 flex items-center gap-2 px-2 text-[11px] text-[#98a49d]">
-        <span className="size-2 rounded-full bg-[#39ac77]" /> موتور OCR آمادهٔ کار
+        <span className="size-2 rounded-full bg-[#39ac77]" /> موتور OCR آمادهٔ
+        کار
       </div>
     </aside>
   );
@@ -67,10 +68,10 @@ export function SidebarNavigation() {
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-10 border-b border-[#dce8de]/90 bg-[#f3f8f4]/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-10 border-b border-[#c9ddcc]/90 bg-[#f5faf5]/95 backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 xl:px-12">
         <div className="flex items-center gap-3 lg:hidden">
-          <span className="grid size-9 place-items-center rounded-xl bg-[#e7f4ed] text-[#187452]">
+          <span className="grid size-9 place-items-center rounded-xl bg-[#cfe4d2] text-[#126044]">
             <BookOpen size={19} />
           </span>
           <span className="font-extrabold">OCR Studio</span>
@@ -82,7 +83,8 @@ export function TopBar() {
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden items-center gap-2 rounded-full border border-[#e8eee9] bg-white px-3.5 py-2 text-[11px] font-semibold text-[#567064] sm:flex">
-            <span className="size-1.5 rounded-full bg-[#38ad79]" /> نسخهٔ آزمایشی
+            <span className="size-1.5 rounded-full bg-[#38ad79]" /> نسخهٔ
+            آزمایشی
           </span>
           <span className="grid size-9 place-items-center rounded-full bg-[#edf3ee] text-[#527460]">
             <Settings2 size={17} />

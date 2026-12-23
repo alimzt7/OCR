@@ -55,7 +55,9 @@ export function UploadPanel({
           <FileUp size={17} />
         </span>
         <div>
-          <h3 id="upload-title" className="text-sm font-bold">فایل ورودی</h3>
+          <h3 id="upload-title" className="text-sm font-bold">
+            فایل ورودی
+          </h3>
           <p className="mt-0.5 text-[10px] text-[#8c9991]">
             PDF یا تصویر صفحه‌های کتاب
           </p>
@@ -71,7 +73,7 @@ export function UploadPanel({
         className={`group relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-7 text-center transition duration-200 ${dragging ? "border-[#3b9568] bg-[#e1f1e5]" : "border-[#bad1bf] bg-[#f1f7f2] hover:border-[#62a77b] hover:bg-[#eaf4ec]"}`}
       >
         <span
-          className={`mb-3 grid size-14 place-items-center rounded-[18px] transition ${dragging ? "bg-[#c8e6d0] text-[#126b48]" : "bg-[#e0eee3] text-[#247d52] shadow-[0_5px_16px_-10px_#1a5635]"}`}
+          className={`mb-3 grid size-14 place-items-center rounded-[18px] transition ${dragging ? "bg-[#c8e6d0] text-[#0f543a]" : "bg-[#e0eee3] text-[#247d52] shadow-[0_5px_16px_-10px_#1a5635]"}`}
         >
           <CloudUpload size={26} strokeWidth={1.7} />
         </span>
@@ -108,7 +110,10 @@ export function UploadPanel({
             <FileText size={17} />
           </span>
           <span className="min-w-0 flex-1">
-            <span dir="auto" className="block truncate text-xs font-bold text-[#30473b]">
+            <span
+              dir="auto"
+              className="block truncate text-xs font-bold text-[#30473b]"
+            >
               {file.name}
             </span>
             <span className="mt-1 block text-[10px] text-[#92a097]">

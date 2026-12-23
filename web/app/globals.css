@@ -12,15 +12,20 @@
 html {
   scroll-behavior: smooth;
 }
+
+@keyframes auth-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 body {
   margin: 0;
-  background: #edf4ee;
+  background: #dfece1;
 }
 button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
 ::selection {
-  background: #c9e5d1;
-  color: #153c31;
+  background: #b8d8bd;
+  color: #0d392d;
 }

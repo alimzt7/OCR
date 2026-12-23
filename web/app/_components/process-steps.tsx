@@ -13,7 +13,11 @@ type ProcessStepsProps = {
   complete: boolean;
 };
 
-export function ProcessSteps({ fileSelected, busy, complete }: ProcessStepsProps) {
+export function ProcessSteps({
+  fileSelected,
+  busy,
+  complete,
+}: ProcessStepsProps) {
   const steps = [
     {
       icon: FileUp,
@@ -56,29 +60,34 @@ export function ProcessSteps({ fileSelected, busy, complete }: ProcessStepsProps
         </div>
       </div>
       <ol className="grid gap-4 sm:grid-cols-3 sm:gap-3">
-        {steps.map(({ icon: Icon, title, description, complete: done, active }, index) => (
-          <li key={title} className="flex items-start gap-3">
-            <span
-              className={`relative grid size-9 shrink-0 place-items-center rounded-xl ${done ? "bg-[#cde7d3] text-[#176c48]" : active && index === 1 ? "bg-[#d8e8cc] text-[#66833c]" : "bg-white/80 text-[#91a197]"}`}
-            >
-              {done ? (
-                <Check size={17} />
-              ) : active && index === 1 ? (
-                <LoaderCircle size={17} className="animate-spin" />
-              ) : (
-                <Icon size={16} />
-              )}
-            </span>
-            <span className="pt-0.5">
-              <span className="block text-xs font-bold text-[#30493b]">
-                {title}
+        {steps.map(
+          (
+            { icon: Icon, title, description, complete: done, active },
+            index,
+          ) => (
+            <li key={title} className="flex items-start gap-3">
+              <span
+                className={`relative grid size-9 shrink-0 place-items-center rounded-xl ${done ? "bg-[#cde7d3] text-[#176c48]" : active && index === 1 ? "bg-[#d8e8cc] text-[#66833c]" : "bg-white/80 text-[#91a197]"}`}
+              >
+                {done ? (
+                  <Check size={17} />
+                ) : active && index === 1 ? (
+                  <LoaderCircle size={17} className="animate-spin" />
+                ) : (
+                  <Icon size={16} />
+                )}
               </span>
-              <span className="mt-1 block text-[10px] leading-5 text-[#72877a]">
-                {description}
+              <span className="pt-0.5">
+                <span className="block text-xs font-bold text-[#30493b]">
+                  {title}
+                </span>
+                <span className="mt-1 block text-[10px] leading-5 text-[#72877a]">
+                  {description}
+                </span>
               </span>
-            </span>
-          </li>
-        ))}
+            </li>
+          ),
+        )}
       </ol>
     </section>
   );

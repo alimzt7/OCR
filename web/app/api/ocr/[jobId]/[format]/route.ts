@@ -28,17 +28,33 @@ export async function GET(
   const serviceUrl = process.env.OCR_SERVICE_URL?.replace(/\/$/, "");
   if (serviceUrl) {
     const token = process.env.OCR_SERVICE_TOKEN;
-    if (!token) return Response.json({ error: "تنظیمات سرویس OCR کامل نیست." }, { status: 503 });
+    if (!token)
+      return Response.json(
+        { error: "تنظیمات سرویس OCR کامل نیست." },
+        { status: 503 },
+      );
     if (!Object.hasOwn(formats, format))
-      return Response.json({ error: "قالب خروجی نامعتبر است." }, { status: 404 });
+      return Response.json(
+        { error: "قالب خروجی نامعتبر است." },
+        { status: 404 },
+      );
     try {
-      const upstream = await fetch(`${serviceUrl}/ocr/${encodeURIComponent(jobId)}/${format}`, {
-        headers: { "X-OCR-Service-Token": token },
-        cache: "no-store",
-        signal: request.signal,
-      });
+      const upstream = await fetch(
+        `${serviceUrl}/ocr/${encodeURIComponent(jobId)}/${format}`,
+        {
+          headers: { "X-OCR-Service-Token": token },
+          cache: "no-store",
+          signal: request.signal,
+        },
+      );
       if (!upstream.ok || !upstream.body)
-        return new Response(upstream.body, { status: upstream.status, headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" } });
+        return new Response(upstream.body, {
+          status: upstream.status,
+          headers: {
+            "Content-Type":
+              upstream.headers.get("content-type") ?? "application/json",
+          },
+        });
       const selected = formats[format as keyof typeof formats];
       return new Response(upstream.body, {
         headers: {
@@ -48,7 +64,10 @@ export async function GET(
         },
       });
     } catch {
-      return Response.json({ error: "سرویس OCR در دسترس نیست." }, { status: 502 });
+      return Response.json(
+        { error: "سرویس OCR در دسترس نیست." },
+        { status: 502 },
+      );
     }
   }
   const job = appState.ocrJobs?.get(jobId);

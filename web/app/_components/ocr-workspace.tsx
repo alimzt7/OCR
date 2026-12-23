@@ -24,7 +24,7 @@ export function OcrWorkspace() {
             فایل را انتخاب کن تا استخراج متن را شروع کنیم.
           </p>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-[#f0f5f1] px-3 py-1.5 text-[10px] font-semibold text-[#728279]">
+        <span className="flex items-center gap-1.5 rounded-full bg-[#e8f1e9] px-3 py-1.5 text-[10px] font-semibold text-[#728279]">
           <Zap size={13} className="text-[#369b68]" /> موتور سریع Ketab OCR
         </span>
       </div>
@@ -34,7 +34,7 @@ export function OcrWorkspace() {
         busy={job.busy}
         complete={Boolean(job.downloads)}
       />
-      <div className="overflow-hidden rounded-[22px] border border-[#d8e6da] bg-[#f8fbf8] shadow-[0_14px_38px_-28px_#284b35]">
+      <div className="overflow-hidden rounded-[22px] border border-[#c9ddcc] bg-[#f5faf5] shadow-[0_14px_38px_-28px_#284b35]">
         <div className="grid lg:grid-cols-[1.04fr_.96fr]">
           <UploadPanel
             file={job.file}

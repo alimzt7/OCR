@@ -1,4 +1,10 @@
-import { Download, FileDown, FileText, FileType2, ShieldCheck } from "lucide-react";
+import {
+  Download,
+  FileDown,
+  FileText,
+  FileType2,
+  ShieldCheck,
+} from "lucide-react";
 import type { OcrDownloads } from "../hooks/use-ocr-job";
 
 type DownloadPanelProps = { downloads?: OcrDownloads };
@@ -35,11 +41,13 @@ export function DownloadPanel({ downloads }: DownloadPanelProps) {
       className="scroll-mt-24 border-t border-[#dfeae1] bg-[#f2f8f3] p-5 sm:p-7 lg:border-r lg:border-t-0"
     >
       <div className="mb-5 flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-xl bg-[#dceee1] text-[#247d52]">
+        <span className="grid size-9 place-items-center rounded-xl bg-[#cfe4d2] text-[#247d52]">
           <Download size={17} />
         </span>
         <div>
-          <h3 id="downloads-title" className="text-sm font-bold">دانلود فایل‌ها</h3>
+          <h3 id="downloads-title" className="text-sm font-bold">
+            دانلود فایل‌ها
+          </h3>
           <p className="mt-0.5 text-[10px] text-[#829087]">
             خروجی‌ها بعد از پایان پردازش آماده می‌شوند.
           </p>

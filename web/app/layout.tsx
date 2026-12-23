@@ -16,7 +16,12 @@ export const metadata: Metadata = {
   description:
     "تبدیل صفحه‌های اسکن‌شدهٔ کتاب فارسی به متن قابل جست‌وجو، ویرایش و خروجی Word و PDF.",
   applicationName: "OCR Studio",
-  keywords: ["OCR فارسی", "تبدیل PDF به متن", "استخراج متن کتاب", "تشخیص متن فارسی"],
+  keywords: [
+    "OCR فارسی",
+    "تبدیل PDF به متن",
+    "استخراج متن کتاب",
+    "تشخیص متن فارسی",
+  ],
   authors: [{ name: "OCR Studio" }],
   creator: "OCR Studio",
   publisher: "OCR Studio",
@@ -26,7 +31,8 @@ export const metadata: Metadata = {
     locale: "fa_IR",
     siteName: "OCR Studio",
     title: "OCR Studio | تبدیل کتاب‌های اسکن‌شده به متن",
-    description: "استخراج سریع متن فارسی از کتاب‌های اسکن‌شده با خروجی TXT، Word و PDF.",
+    description:
+      "استخراج سریع متن فارسی از کتاب‌های اسکن‌شده با خروجی TXT، Word و PDF.",
     url: siteUrl,
   },
   twitter: {
