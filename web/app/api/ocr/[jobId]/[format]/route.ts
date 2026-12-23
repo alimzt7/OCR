@@ -21,10 +21,36 @@ const formats = {
 } as const;
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ jobId: string; format: string }> },
 ) {
   const { jobId, format } = await params;
+  const serviceUrl = process.env.OCR_SERVICE_URL?.replace(/\/$/, "");
+  if (serviceUrl) {
+    const token = process.env.OCR_SERVICE_TOKEN;
+    if (!token) return Response.json({ error: "تنظیمات سرویس OCR کامل نیست." }, { status: 503 });
+    if (!Object.hasOwn(formats, format))
+      return Response.json({ error: "قالب خروجی نامعتبر است." }, { status: 404 });
+    try {
+      const upstream = await fetch(`${serviceUrl}/ocr/${encodeURIComponent(jobId)}/${format}`, {
+        headers: { "X-OCR-Service-Token": token },
+        cache: "no-store",
+        signal: request.signal,
+      });
+      if (!upstream.ok || !upstream.body)
+        return new Response(upstream.body, { status: upstream.status, headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" } });
+      const selected = formats[format as keyof typeof formats];
+      return new Response(upstream.body, {
+        headers: {
+          "Content-Type": selected.contentType,
+          "Content-Disposition": `attachment; filename="${selected.filename}"`,
+          "Cache-Control": "private, no-store",
+        },
+      });
+    } catch {
+      return Response.json({ error: "سرویس OCR در دسترس نیست." }, { status: 502 });
+    }
+  }
   const job = appState.ocrJobs?.get(jobId);
   if (!job)
     return Response.json(

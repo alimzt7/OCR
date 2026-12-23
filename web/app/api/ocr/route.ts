@@ -19,11 +19,9 @@ const appState = globalThis as typeof globalThis & {
 appState.ocrJobs ??= new Map<string, OcrJob>();
 
 export async function POST(request: Request) {
-  const size = Number(request.headers.get("content-length"));
-  if (!size || size > limit)
-    return fail("حجم فایل باید بین صفر و ۵۰ مگابایت باشد.", 413);
-
   const bytes = Buffer.from(await request.arrayBuffer());
+  if (!bytes.length || bytes.length > limit)
+    return fail("حجم فایل باید بین صفر و ۵۰ مگابایت باشد.", 413);
   const ext =
     bytes.subarray(0, 5).toString() === "%PDF-"
       ? "pdf"
@@ -33,6 +31,69 @@ export async function POST(request: Request) {
           ? "jpg"
           : null;
   if (!ext) return fail("فایل PDF، PNG یا JPEG معتبر انتخاب کنید.", 400);
+
+  const serviceUrl = process.env.OCR_SERVICE_URL?.replace(/\/$/, "");
+  if (serviceUrl) {
+    const token = process.env.OCR_SERVICE_TOKEN;
+    if (!token) return fail("تنظیمات سرویس OCR کامل نیست.", 503);
+    let upstream: Response;
+    try {
+      upstream = await fetch(`${serviceUrl}/ocr`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "Content-Length": String(bytes.length),
+          "X-OCR-Service-Token": token,
+          "X-Original-Filename": request.headers.get("x-original-filename") ?? `scan.${ext}`,
+        },
+        body: new Uint8Array(bytes),
+        cache: "no-store",
+        signal: request.signal,
+      });
+    } catch {
+      return fail("سرویس OCR در دسترس نیست.", 502);
+    }
+    if (!upstream.ok || !upstream.body)
+      return new Response(upstream.body, { status: upstream.status, headers: { "Content-Type": upstream.headers.get("content-type") ?? "application/json" } });
+
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = "";
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const { value, done } = await reader.read();
+        if (done) {
+          if (pending.trim()) controller.enqueue(new TextEncoder().encode(`${pending}\n`));
+          controller.close();
+          return;
+        }
+        pending += decoder.decode(value, { stream: true });
+        const lines = pending.split("\n");
+        pending = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const message = JSON.parse(line) as { done?: boolean; error?: string; [key: string]: unknown };
+            if (message.done) {
+              message.downloads = {
+                txt: `/api/ocr/${message.jobId}/txt`,
+                docx: `/api/ocr/${message.jobId}/docx`,
+                pdf: `/api/ocr/${message.jobId}/pdf`,
+              };
+            }
+            controller.enqueue(new TextEncoder().encode(`${JSON.stringify(message)}\n`));
+          } catch {
+            controller.enqueue(new TextEncoder().encode(`${line}\n`));
+          }
+        }
+      },
+      async cancel() { await reader.cancel(); },
+    });
+    return new Response(stream, {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   if (appState.ocrBusy) return fail("کتاب دیگری در حال پردازش است.", 409);
   appState.ocrBusy = true;
 

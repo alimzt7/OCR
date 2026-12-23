@@ -172,10 +172,10 @@ if result.docx is None or not result.docx.is_file():
 title = source.stem.replace("_", " ").strip() or "کتاب استخراج‌شده"
 format_docx(result.docx, title)
 
-# Use Word itself for PDF layout so the PDF follows the already-verified DOCX
-# structure and keeps Persian text as selectable/searchable text.
 book_pdf = output / "book.pdf"
-script = r"""
+if os.name == "nt":
+    # Use Word on Windows so the PDF follows the already-verified DOCX layout.
+    script = r"""
 param([string]$docxPath, [string]$pdfPath)
 $ErrorActionPreference = 'Stop'
 $word = $null
@@ -199,30 +199,24 @@ try {
     }
 }
 """
-with TemporaryDirectory(prefix="ketab-word-") as temp_dir:
-    script_path = Path(temp_dir) / "export-pdf.ps1"
-    script_path.write_text(script, encoding="utf-8")
-    powershell = os.environ.get("OCR_POWERSHELL", "powershell.exe")
+    with TemporaryDirectory(prefix="ketab-word-") as temp_dir:
+        script_path = Path(temp_dir) / "export-pdf.ps1"
+        script_path.write_text(script, encoding="utf-8")
+        powershell = os.environ.get("OCR_POWERSHELL", "powershell.exe")
+        completed = subprocess.run(
+            [powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script_path), str(result.docx.resolve()), str(book_pdf.resolve())],
+            capture_output=True, text=True, timeout=180, check=False,
+        )
+else:
+    # The Linux OCR container uses LibreOffice headless for the same DOCX.
+    book_pdf.unlink(missing_ok=True)
     completed = subprocess.run(
-        [
-            powershell,
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(script_path),
-            str(result.docx.resolve()),
-            str(book_pdf.resolve()),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=180,
-        check=False,
+        [os.environ.get("OCR_SOFFICE", "soffice"), "--headless", "--convert-to", "pdf", "--outdir", str(output), str(result.docx.resolve())],
+        capture_output=True, text=True, timeout=180, check=False,
     )
-    if completed.returncode != 0 or not book_pdf.is_file() or not book_pdf.stat().st_size:
-        details = (completed.stderr or completed.stdout).strip()
-        raise RuntimeError(f"Word PDF export failed: {details}")
+if completed.returncode != 0 or not book_pdf.is_file() or not book_pdf.stat().st_size:
+    details = (completed.stderr or completed.stdout).strip()
+    raise RuntimeError(f"PDF export failed: {details}")
 
 print(json.dumps({"artifactReady": True, "pageCount": len(result.pages)}), flush=True)
 
