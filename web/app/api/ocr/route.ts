@@ -137,7 +137,7 @@ export async function POST(request: Request) {
         const safeName = path
           .basename(requestedName)
           .replace(/[^\p{L}\p{N}._-]+/gu, "_");
-        const input = path.join(
+        const input = path.join(/* turbopackIgnore: true */
           folder,
           `${path.parse(safeName).name || "book"}.${ext}`,
         );

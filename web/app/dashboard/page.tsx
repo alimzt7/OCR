@@ -7,7 +7,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-[#dfece1] text-[#12352d]">
       <SidebarNavigation />
-      <div className="lg:pr-[250px]">
+      <div className="lg:pr-62.5">
         <TopBar />
         <main
           id="top"

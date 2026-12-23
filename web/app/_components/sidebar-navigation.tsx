@@ -10,7 +10,7 @@ import {
 
 export function SidebarNavigation() {
   return (
-    <aside className="fixed inset-y-0 right-0 z-20 hidden w-[250px] flex-col border-l border-[#c9ddcc] bg-[#f5faf5] px-5 py-6 lg:flex">
+    <aside className="fixed inset-y-0 right-0 z-20 hidden w-62.5 flex-col border-l border-[#c9ddcc] bg-[#f5faf5] px-5 py-6 lg:flex">
       <a
         href="/"
         className="flex items-center gap-3 px-2"
@@ -69,7 +69,7 @@ export function SidebarNavigation() {
 export function TopBar() {
   return (
     <header className="sticky top-0 z-10 border-b border-[#c9ddcc]/90 bg-[#f5faf5]/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 xl:px-12">
+      <div className="mx-auto flex h-17 max-w-[1440px] items-center justify-between px-5 sm:px-8 xl:px-12">
         <div className="flex items-center gap-3 lg:hidden">
           <span className="grid size-9 place-items-center rounded-xl bg-[#cfe4d2] text-[#126044]">
             <BookOpen size={19} />
