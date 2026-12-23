@@ -1,0 +1,11 @@
+{
+  "name": "OCR Studio",
+  "short_name": "OCR Studio",
+  "description": "استخراج متن فارسی از کتاب‌های اسکن‌شده",
+  "lang": "fa",
+  "dir": "rtl",
+  "display": "standalone",
+  "background_color": "#edf4ee",
+  "theme_color": "#153c31",
+  "start_url": "/"
+}
