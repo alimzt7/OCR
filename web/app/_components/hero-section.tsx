@@ -12,7 +12,7 @@ export function HeroSection() {
           کتاب‌های فارسی
         </span>
         <h1 className="mt-5 text-[27px] font-extrabold leading-[1.55] tracking-tight sm:text-[36px]">
-          صفحه‌های کتاب را به متن <span className="text-[#bde38d]">زنده</span>
+          صفحه‌های کتاب را به متن <span className="text-[#bde38d]">زنده </span>
           تبدیل کن.
         </h1>
         <p className="mt-2 max-w-xl text-[13px] leading-7 text-[#d0ded4] sm:text-sm">
