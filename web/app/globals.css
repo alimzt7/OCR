@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   font-family: "Vazirmatn Variable", Tahoma, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -19,13 +19,13 @@ html {
 }
 body {
   margin: 0;
-  background: #dfece1;
+  background: #0f211b;
 }
 button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
 ::selection {
-  background: #b8d8bd;
-  color: #0d392d;
+  background: #247d52;
+  color: #f1faf2;
 }

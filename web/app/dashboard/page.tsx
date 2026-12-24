@@ -5,7 +5,7 @@ import { SiteFooter } from "../_components/site-footer";
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-[#dfece1] text-[#12352d]">
+    <div className="min-h-screen bg-[#0f211b] text-[#e7f3e8]">
       <SidebarNavigation />
       <div className="lg:pr-62.5">
         <TopBar />

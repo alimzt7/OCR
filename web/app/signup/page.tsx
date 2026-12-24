@@ -28,15 +28,15 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#dfece1] px-5 py-10 text-[#12352d]">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-[30px] border border-white/80 bg-white shadow-2xl shadow-[#0d392d]/10 lg:grid-cols-[.9fr_1.1fr]">
-        <div className="relative hidden overflow-hidden bg-[#0d392d] p-10 text-white lg:block">
-          <div className="absolute -left-20 -top-20 size-72 rounded-full border border-white/10" />
+    <main className="flex min-h-screen items-center justify-center bg-[#0f211b] px-5 py-10 text-[#e7f3e8]">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-[30px] border border-[#315441] bg-[#152d24] shadow-2xl shadow-[#09251d]/10 lg:grid-cols-[.9fr_1.1fr]">
+        <div className="relative hidden overflow-hidden bg-[#09251d] p-10 text-white lg:block">
+          <div className="absolute -left-20 -top-20 size-72 rounded-full border border-[#315441]/60" />
           <Link
             href="/"
             className="relative flex items-center gap-3 text-lg font-black"
           >
-            <span className="grid size-11 place-items-center rounded-2xl bg-white/10 text-[#c5e69a]">
+            <span className="grid size-11 place-items-center rounded-2xl bg-[#152d24]/10 text-[#a9d982]">
               <BookOpen size={22} />
             </span>{" "}
             OCR Studio
@@ -48,10 +48,10 @@ export default function SignupPage() {
             <h1 className="mt-4 text-4xl font-black leading-[1.55]">
               کتاب‌هایت را به تجربه‌ای تازه تبدیل کن.
             </h1>
-            <p className="mt-5 text-sm leading-8 text-[#c5d9cb]">
+            <p className="mt-5 text-sm leading-8 text-[#b9d2bf]">
               یک فضای ساده برای استخراج، بازبینی و دریافت متن کتاب‌های اسکن‌شده.
             </p>
-            <div className="mt-8 space-y-4 text-sm font-bold text-[#d5e5d8]">
+            <div className="mt-8 space-y-4 text-sm font-bold text-[#b9d2bf]">
               <p className="flex items-center gap-3">
                 <Check size={17} className="text-[#a9d982]" /> شروع سریع و بدون
                 پیچیدگی
@@ -66,25 +66,25 @@ export default function SignupPage() {
         <div className="p-7 sm:p-12">
           <Link
             href="/"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-bold text-[#71857a] lg:hidden"
+            className="mb-8 inline-flex items-center gap-2 text-xs font-bold text-[#8fa99a] lg:hidden"
           >
             <ArrowRight size={15} /> بازگشت به صفحهٔ اصلی
           </Link>
-          <div className="relative grid grid-cols-2 rounded-2xl bg-[#eef6ef] p-1.5 text-center text-xs font-extrabold text-[#71857a]">
+          <div className="relative grid grid-cols-2 rounded-2xl bg-[#132a21] p-1.5 text-center text-xs font-extrabold text-[#8fa99a]">
             <span
-              className={`absolute inset-y-1.5 w-[calc(50%-6px)] rounded-xl bg-white shadow-sm transition-transform duration-300 ease-out ${isSignup ? "translate-x-0" : "-translate-x-full"}`}
+              className={`absolute inset-y-1.5 w-[calc(50%-6px)] rounded-xl bg-[#244737] shadow-sm transition-[right] duration-300 ease-out ${isSignup ? "right-1.5" : "right-1/2"}`}
             />
             <button
               type="button"
               onClick={() => switchMode("signup")}
-              className={`relative z-10 rounded-xl py-3 transition-colors ${isSignup ? "text-[#126044]" : ""}`}
+              className={`relative z-10 rounded-xl py-3 transition-colors ${isSignup ? "text-[#a9d982]" : ""}`}
             >
               ثبت‌نام
             </button>
             <button
               type="button"
               onClick={() => switchMode("login")}
-              className={`relative z-10 rounded-xl py-3 transition-colors ${!isSignup ? "text-[#126044]" : ""}`}
+              className={`relative z-10 rounded-xl py-3 transition-colors ${!isSignup ? "text-[#a9d982]" : ""}`}
             >
               ورود
             </button>
@@ -96,13 +96,13 @@ export default function SignupPage() {
             <h2 className="mt-3 text-3xl font-black">
               {isSignup ? "ثبت‌نام در OCR Studio" : "ورود به OCR Studio"}
             </h2>
-            <p className="mt-3 text-sm leading-7 text-[#71857a]">
+            <p className="mt-3 text-sm leading-7 text-[#8fa99a]">
               {isSignup
                 ? "برای مدیریت پروژه‌ها و دسترسی سریع‌تر به خروجی‌ها حساب بساز."
                 : "برای ادامهٔ کار و دسترسی به پروژه‌ها وارد حساب خود شو."}
             </p>
             {submitted ? (
-              <div className="mt-9 rounded-2xl bg-[#e5f4e6] p-5 text-sm font-bold leading-7 text-[#126044]">
+              <div className="mt-9 rounded-2xl border border-[#315441] bg-[#1b382d] p-5 text-sm font-bold leading-7 text-[#d7f0dc]">
                 {isSignup ? "فرم ثبت‌نام آماده است." : "فرم ورود آماده است."}{" "}
                 اتصال به سرویس احراز هویت را در مرحلهٔ بعد اضافه می‌کنیم.
               </div>
@@ -110,46 +110,46 @@ export default function SignupPage() {
               <form onSubmit={submit} className="mt-8 space-y-4">
                 {isSignup && (
                   <label className="block">
-                    <span className="mb-2 block text-xs font-bold text-[#567064]">
+                    <span className="mb-2 block text-xs font-bold text-[#aac3b0]">
                       نام شما
                     </span>
-                    <span className="flex items-center gap-3 rounded-2xl border border-[#c9ddcc] px-4 py-3.5">
+                    <span className="flex items-center gap-3 rounded-2xl border border-[#2d4b3b] px-4 py-3.5">
                       <UserRound size={17} className="text-[#8ca096]" />
                       <input
                         required
                         placeholder="مثلاً علی محمدی"
-                        className="w-full bg-transparent text-sm outline-none placeholder:text-[#a8b5ad]"
+                        className="w-full bg-transparent text-sm outline-none placeholder:text-[#8fa99a]"
                       />
                     </span>
                   </label>
                 )}
                 <label className="block">
-                  <span className="mb-2 block text-xs font-bold text-[#567064]">
+                  <span className="mb-2 block text-xs font-bold text-[#aac3b0]">
                     ایمیل
                   </span>
-                  <span className="flex items-center gap-3 rounded-2xl border border-[#c9ddcc] px-4 py-3.5">
+                  <span className="flex items-center gap-3 rounded-2xl border border-[#2d4b3b] px-4 py-3.5">
                     <Mail size={17} className="text-[#8ca096]" />
                     <input
                       required
                       type="email"
                       placeholder="you@example.com"
-                      className="w-full bg-transparent text-left text-sm outline-none placeholder:text-[#a8b5ad]"
+                      className="w-full bg-transparent text-left text-sm outline-none placeholder:text-[#8fa99a]"
                       dir="ltr"
                     />
                   </span>
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-xs font-bold text-[#567064]">
+                  <span className="mb-2 block text-xs font-bold text-[#aac3b0]">
                     رمز عبور
                   </span>
-                  <span className="flex items-center gap-3 rounded-2xl border border-[#c9ddcc] px-4 py-3.5">
+                  <span className="flex items-center gap-3 rounded-2xl border border-[#2d4b3b] px-4 py-3.5">
                     <Lock size={17} className="text-[#8ca096]" />
                     <input
                       required
                       minLength={6}
                       type="password"
                       placeholder="حداقل ۶ کاراکتر"
-                      className="w-full bg-transparent text-sm outline-none placeholder:text-[#a8b5ad]"
+                      className="w-full bg-transparent text-sm outline-none placeholder:text-[#8fa99a]"
                     />
                   </span>
                 </label>
@@ -157,13 +157,13 @@ export default function SignupPage() {
                   <div className="text-left">
                     <button
                       type="button"
-                      className="text-xs font-bold text-[#126044]"
+                      className="text-xs font-bold text-[#a9d982]"
                     >
                       رمز عبور را فراموش کرده‌ای؟
                     </button>
                   </div>
                 )}
-                <button className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#126044] py-4 text-sm font-extrabold text-white transition hover:bg-[#126244]">
+                <button className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#247d52] py-4 text-sm font-extrabold text-white transition hover:bg-[#155e41]">
                   {isSignup ? "ساخت حساب کاربری" : "ورود به حساب"}{" "}
                   <ArrowLeft size={17} />
                 </button>
@@ -175,7 +175,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => switchMode(isSignup ? "login" : "signup")}
-              className="font-bold text-[#126044]"
+              className="font-bold text-[#a9d982]"
             >
               {isSignup ? "ورود به حساب" : "ثبت‌نام رایگان"}
             </button>

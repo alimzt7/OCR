@@ -44,17 +44,17 @@ export function ProcessSteps({
     <section
       id="process"
       aria-labelledby="process-title"
-      className="mb-5 scroll-mt-24 rounded-[22px] border border-[#d6e5d9] bg-[#e5f1e7] p-5 sm:p-6"
+      className="mb-5 scroll-mt-24 rounded-[22px] border border-[#2d4b3b] bg-[#132a21] p-5 sm:p-6"
     >
       <div className="mb-4 flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-xl bg-[#d1e7d6] text-[#247d52]">
+        <span className="grid size-9 place-items-center rounded-xl bg-[#244737] text-[#7bc892]">
           <Sparkles size={17} />
         </span>
         <div>
           <h3 id="process-title" className="text-sm font-bold">
             مراحل انجام کار
           </h3>
-          <p className="mt-0.5 text-[10px] text-[#72877a]">
+          <p className="mt-0.5 text-[10px] text-[#8fa99a]">
             از فایل اسکن‌شده تا خروجی آمادهٔ دانلود
           </p>
         </div>
@@ -67,7 +67,7 @@ export function ProcessSteps({
           ) => (
             <li key={title} className="flex items-start gap-3">
               <span
-                className={`relative grid size-9 shrink-0 place-items-center rounded-xl ${done ? "bg-[#cde7d3] text-[#176c48]" : active && index === 1 ? "bg-[#d8e8cc] text-[#66833c]" : "bg-white/80 text-[#91a197]"}`}
+                className={`relative grid size-9 shrink-0 place-items-center rounded-xl ${done ? "bg-[#244737] text-[#a9d982]" : active && index === 1 ? "bg-[#315441] text-[#d7f0dc]" : "bg-[#1b382d] text-[#8fa99a]"}`}
               >
                 {done ? (
                   <Check size={17} />
@@ -78,10 +78,10 @@ export function ProcessSteps({
                 )}
               </span>
               <span className="pt-0.5">
-                <span className="block text-xs font-bold text-[#30493b]">
+                <span className="block text-xs font-bold text-[#d5e5d8]">
                   {title}
                 </span>
-                <span className="mt-1 block text-[10px] leading-5 text-[#72877a]">
+                <span className="mt-1 block text-[10px] leading-5 text-[#8fa99a]">
                   {description}
                 </span>
               </span>

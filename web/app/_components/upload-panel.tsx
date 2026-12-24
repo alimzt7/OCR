@@ -51,7 +51,7 @@ export function UploadPanel({
   return (
     <section aria-labelledby="upload-title" className="p-5 sm:p-7">
       <div className="mb-5 flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-xl bg-[#edf6f0] text-[#208058]">
+        <span className="grid size-9 place-items-center rounded-xl bg-[#244737] text-[#7bc892]">
           <FileUp size={17} />
         </span>
         <div>
@@ -70,10 +70,10 @@ export function UploadPanel({
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`group relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-7 text-center transition duration-200 ${dragging ? "border-[#3b9568] bg-[#e1f1e5]" : "border-[#bad1bf] bg-[#f1f7f2] hover:border-[#62a77b] hover:bg-[#eaf4ec]"}`}
+        className={`group relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-7 text-center transition duration-200 ${dragging ? "border-[#7bc892] bg-[#244737]" : "border-[#bad1bf] bg-[#152d24] hover:border-[#62a77b] hover:bg-[#1b382d]"}`}
       >
         <span
-          className={`mb-3 grid size-14 place-items-center rounded-[18px] transition ${dragging ? "bg-[#c8e6d0] text-[#0f543a]" : "bg-[#e0eee3] text-[#247d52] shadow-[0_5px_16px_-10px_#1a5635]"}`}
+          className={`mb-3 grid size-14 place-items-center rounded-[18px] transition ${dragging ? "bg-[#315441] text-[#d7f0dc]" : "bg-[#244737] text-[#7bc892] shadow-[0_5px_16px_-10px_#1a5635]"}`}
         >
           <CloudUpload size={26} strokeWidth={1.7} />
         </span>
@@ -94,7 +94,7 @@ export function UploadPanel({
           type="button"
           onClick={() => picker.current?.click()}
           disabled={busy}
-          className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#1b7651] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#155e41] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b7651] disabled:opacity-50"
+          className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#247d52] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#155e41] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9d982] disabled:opacity-50"
         >
           <FileUp size={15} /> انتخاب فایل
         </button>
@@ -105,14 +105,14 @@ export function UploadPanel({
       </div>
 
       {file && (
-        <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#e7eee8] bg-[#fbfdfb] p-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#eaf4ed] text-[#347d57]">
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#2d4b3b] bg-[#1b382d] p-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#244737] text-[#7bc892]">
             <FileText size={17} />
           </span>
           <span className="min-w-0 flex-1">
             <span
               dir="auto"
-              className="block truncate text-xs font-bold text-[#30473b]"
+              className="block truncate text-xs font-bold text-[#d5e5d8]"
             >
               {file.name}
             </span>
@@ -125,7 +125,7 @@ export function UploadPanel({
             aria-label="حذف فایل انتخاب‌شده"
             disabled={busy}
             onClick={onClearFile}
-            className="grid size-8 place-items-center rounded-lg text-[#99a49d] transition hover:bg-[#f3f5f3] hover:text-[#516159] disabled:opacity-40"
+            className="grid size-8 place-items-center rounded-lg text-[#8fa99a] transition hover:bg-[#244737] hover:text-[#b9d2bf] disabled:opacity-40"
           >
             <X size={16} />
           </button>
@@ -135,7 +135,7 @@ export function UploadPanel({
       {status && (
         <p
           role="status"
-          className={`mt-3 rounded-lg px-3 py-2 text-xs leading-6 ${status.includes("ناموفق") || status.includes("لطفاً") || status.includes("باید") || status.includes("قطع") ? "bg-[#fff4ed] text-[#a4562d]" : "bg-[#eff7f1] text-[#397756]"}`}
+          className={`mt-3 rounded-lg px-3 py-2 text-xs leading-6 ${status.includes("ناموفق") || status.includes("لطفاً") || status.includes("باید") || status.includes("قطع") ? "bg-[#3b2922] text-[#e2a37b]" : "bg-[#1b382d] text-[#a9d982]"}`}
         >
           {status}
         </p>
@@ -144,7 +144,7 @@ export function UploadPanel({
         type="button"
         onClick={onStartOcr}
         disabled={!file || busy}
-        className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#e9f3ec] px-4 text-sm font-extrabold text-[#176c48] transition hover:bg-[#dceee2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b9361] disabled:cursor-not-allowed disabled:opacity-45"
+        className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#244737] px-4 text-sm font-extrabold text-[#a9d982] transition hover:bg-[#315441] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a9d982] disabled:cursor-not-allowed disabled:opacity-45"
       >
         {busy ? (
           <>
