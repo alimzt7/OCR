@@ -1,0 +1,34 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    environment:
+      NODE_ENV: production
+      OCR_SERVICE_URL: http://ocr:8000
+      OCR_SERVICE_TOKEN: ${OCR_SERVICE_TOKEN:?Set OCR_SERVICE_TOKEN in .env}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      ocr:
+        condition: service_started
+    restart: unless-stopped
+
+  ocr:
+    build:
+      context: .
+      dockerfile: ocr_service/Dockerfile
+    environment:
+      OCR_SERVICE_TOKEN: ${OCR_SERVICE_TOKEN:?Set OCR_SERVICE_TOKEN in .env}
+      HF_HUB_OFFLINE: "0"
+      HOME: /opt/ocr-home
+      HF_HOME: /opt/ocr-home/.cache/huggingface
+    volumes:
+      - hf-cache:/opt/ocr-home/.cache/huggingface
+    restart: unless-stopped
+
+volumes:
+  hf-cache:

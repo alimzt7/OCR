@@ -1,7 +1,6 @@
 FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1 \
-    HF_HUB_OFFLINE=1 \
     HOME=/opt/ocr-home
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

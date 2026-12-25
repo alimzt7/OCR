@@ -16,6 +16,25 @@ docker build -f ocr_service/Dockerfile -t ocr-studio-service .
 docker run --rm -p 8000:8000 -e OCR_SERVICE_TOKEN=$env:OCR_SERVICE_TOKEN ocr-studio-service
 ```
 
+## اجرای آزمایشی روی VPS با Docker Compose
+
+در ریشهٔ مخزن، فایل نمونهٔ متغیرها را به `.env` کپی کنید و مقدار `OCR_SERVICE_TOKEN` را با یک مقدار تصادفی جایگزین کنید. این فایل را در Git قرار ندهید. نمونهٔ فایل `.env` در `.gitignore` مستثنا نشده و Docker نیز آن را از build context کنار می‌گذارد.
+
+```bash
+cp deploy.env.example .env
+nano .env
+sudo docker compose up -d --build
+sudo docker compose ps
+```
+
+وب فقط روی `127.0.0.1:3000` سرور در دسترس است. برای آزمایش از ویندوز، یک پنجرهٔ PowerShell باز کنید و تونل SSH بسازید:
+
+```powershell
+ssh -i "$env:USERPROFILE\.ssh\ocr_studio_vps" -L 3000:127.0.0.1:3000 ali@185.128.164.131
+```
+
+تا وقتی این اتصال باز است، `http://localhost:3000` را در مرورگر باز کنید. مدل‌های OCR هنگام اولین پردازش دانلود می‌شوند و در volume دائمی Docker می‌مانند؛ پس اولین کار ممکن است طولانی‌تر باشد و VPS باید به Hugging Face دسترسی داشته باشد.
+
 ## تنظیم Next.js در Vercel
 
 در تنظیمات پروژه، Root Directory را روی `web` بگذارید. برای Build Command از `npm run build` و برای نصب از دستور پیش‌فرض npm استفاده کنید. در Environment Variables این دو مقدار را اضافه کنید:
